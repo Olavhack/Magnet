@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pendel med Magnet</title>
+
+<style>
+    body{
+        margin:0;
+        background:#0f172a;
+        color:white;
+        font-family:Arial, sans-serif;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+    }
+
+    h1{
+        margin-top:20px;
+    }
+
+    .controls{
+        margin:20px;
+        background:#1e293b;
+        padding:20px;
+        border-radius:15px;
+        width:320px;
+        box-shadow:0 0 15px rgba(0,0,0,0.4);
+    }
+
+    label{
+        display:block;
+        margin-top:10px;
+    }
+
+    input{
+        width:100%;
+        padding:10px;
+        margin-top:5px;
+        border:none;
+        border-radius:8px;
+        font-size:16px;
+    }
+
+    button{
+        width:100%;
+        margin-top:20px;
+        padding:12px;
+        border:none;
+        border-radius:10px;
+        background:#3b82f6;
+        color:white;
+        font-size:18px;
+        cursor:pointer;
+    }
+
+    button:hover{
+        background:#2563eb;
+    }
+
+    canvas{
+        background:#111827;
+        border-radius:15px;
+        box-shadow:0 0 20px rgba(0,0,0,0.5);
+        margin-bottom:20px;
+    }
+
+    .formula{
+        margin-top:15px;
+        text-align:center;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🧲 Pendel trukket av magnet</h1>
+
+<div class="controls">
+
+    <label>Masse (kg)</label>
+    <input type="number" id="mass" value="5">
+
+    <label>Vinkel (grader)</label>
+    <input type="number" id="angle" value="25">
+
+    <button onclick="updatePendulum()">Oppdater simulering</button>
+
+    <div class="formula">
+        Kraftformel:
+        :contentReference[oaicite:0]{index=0}
+    </div>
+
+</div>
+
+<canvas id="canvas" width="700" height="500"></canvas>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const pivotX = 350;
+const pivotY = 80;
+const length = 250;
+
+function updatePendulum(){
+
+    // Konstanter
+    const g = 9.81;
+
+    // Hent input
+    const m = parseFloat(document.getElementById("mass").value);
+    const angleDeg = parseFloat(document.getElementById("angle").value);
+
+    // Konverter til radianer
+    const angleRad = angleDeg * Math.PI / 180;
+
+    // Samme beregning som Python-programmet
+    const G = m * g;
+    const fm = Math.tan(angleRad) * G;
+
+    drawScene(angleRad, angleDeg, fm);
+}
+
+function drawScene(angleRad, angleDeg, fm){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Bakgrunn
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Magnet
+    ctx.fillStyle = "red";
+    ctx.fillRect(520,220,40,120);
+
+    ctx.fillStyle = "blue";
+    ctx.fillRect(560,220,40,120);
+
+    // Pendel-posisjon
+    const ballX = pivotX + length * Math.sin(angleRad);
+    const ballY = pivotY + length * Math.cos(angleRad);
+
+    // Pendeltråd
+    ctx.beginPath();
+    ctx.moveTo(pivotX,pivotY);
+    ctx.lineTo(ballX,ballY);
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Feste
+    ctx.beginPath();
+    ctx.arc(pivotX,pivotY,8,0,Math.PI*2);
+    ctx.fillStyle = "white";
+    ctx.fill();
+
+    // Pendelkule
+    ctx.beginPath();
+    ctx.arc(ballX,ballY,25,0,Math.PI*2);
+    ctx.fillStyle = "silver";
+    ctx.fill();
+
+    // Magnetkraft pil
+    ctx.beginPath();
+    ctx.moveTo(ballX, ballY);
+    ctx.lineTo(ballX + 80, ballY);
+    ctx.strokeStyle = "yellow";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Pilspiss
+    ctx.beginPath();
+    ctx.moveTo(ballX + 80, ballY);
+    ctx.lineTo(ballX + 65, ballY - 10);
+    ctx.lineTo(ballX + 65, ballY + 10);
+    ctx.closePath();
+    ctx.fillStyle = "yellow";
+    ctx.fill();
+
+    // Vinkelbue
+    ctx.beginPath();
+    ctx.arc(pivotX, pivotY, 60, Math.PI/2 - angleRad, Math.PI/2);
+    ctx.strokeStyle = "#22c55e";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Vinkeltekst
+    ctx.fillStyle = "#22c55e";
+    ctx.font = "22px Arial";
+    ctx.fillText(angleDeg + "°", pivotX + 40, pivotY + 70);
+
+    // Tekst
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Magnetkraft: " + fm.toFixed(2) + " N", 20, 40);
+
+    ctx.fillText("Magnet", 530, 200);
+
+}
+
+updatePendulum();
+
+</script>
+
+</body>
+</html>
+
